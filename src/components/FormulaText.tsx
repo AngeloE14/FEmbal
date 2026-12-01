@@ -2,6 +2,25 @@ import type { ReactNode } from 'react';
 
 const FORMULA_RE = /(C[_ ]?[12]|V[_ ]?[12]|\\cdot|\\times|·|×|\*|=)/gi;
 
+function normalizeAssistantText(text: string): string {
+  return text
+    // Gemini puede enviar el salto de línea Markdown como una barra invertida.
+    .replace(/\\[ \t]*(?:\r?\n|$)/g, '\n')
+    .replace(/\\\*/g, '•')
+    .replace(/\*\*/g, '');
+}
+
+function cleanMathText(text: string): string {
+  return text
+    .replace(/\$\$?/g, '')
+    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1) / $2')
+    .replace(/\\text\{([^{}]*)\}/g, '$1')
+    .replace(/\\(?:mathbf|mathrm|displaystyle|left|right)\b/g, '')
+    .replace(/\\(?:cdot|times)/g, '×')
+    .replace(/[{}]/g, '')
+    .trim();
+}
+
 function renderMath(text: string): ReactNode[] {
   const parts: ReactNode[] = [];
   let cursor = 0;
@@ -24,7 +43,7 @@ function renderMath(text: string): ReactNode[] {
 }
 
 function renderFormulaLine(line: string): ReactNode[] {
-  const cleanLine = line.replace(/^\$\$?|\$\$?$/g, '').trim();
+  const cleanLine = cleanMathText(line);
   const fraction = cleanLine.match(/^(.*?)(?:\(([^()]+)\)|([A-Za-z][A-Za-z0-9_ ]*(?:\s*[·×*]\s*[A-Za-z][A-Za-z0-9_]*)*))\s*\/\s*([A-Za-z][A-Za-z0-9_]*)(.*)$/);
 
   if (!fraction) return renderMath(cleanLine);
@@ -41,15 +60,15 @@ function renderFormulaLine(line: string): ReactNode[] {
 }
 
 export function FormulaText({ text }: { text: string }) {
-  const lines = text.split('\n');
+  const lines = normalizeAssistantText(text).split('\n');
   return (
     <>
       {lines.map((line, index) => {
         const trimmed = line.trim();
-        const isFormulaLine = /(?:C\s*[_1]?\s*1|V\s*[_1]?\s*1|\\frac|C1·V1|C1 V1)/i.test(trimmed);
+        const isFormulaLine = /(?:C\s*[__]?[12]|V\s*[__]?[12]|\\frac|\\cdot|C1·V1|C1 V1)/i.test(trimmed);
         return (
           <span key={`${index}-${line}`} className={isFormulaLine ? 'chatbot-formula chatbot-formula--line' : undefined}>
-            {isFormulaLine ? renderFormulaLine(line) : renderMath(line)}
+            {isFormulaLine ? renderFormulaLine(line) : renderMath(cleanMathText(line))}
             {index < lines.length - 1 && <br />}
           </span>
         );
