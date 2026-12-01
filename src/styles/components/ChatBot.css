@@ -324,7 +324,7 @@
   margin: 0.22rem 0;
   padding: 0.25rem 0.45rem;
   border-radius: 7px;
-  background: color-mix(in srgb, var(--field-focus) 9%, transparent);
+  background: transparent;
   font-size: 1.03em;
   letter-spacing: 0.02em;
 }

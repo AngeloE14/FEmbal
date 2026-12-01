@@ -13,15 +13,47 @@ function normalizeAssistantText(text: string): string {
 function cleanMathText(text: string): string {
   return text
     .replace(/\$\$?/g, '')
-    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1) / $2')
     .replace(/\\text\{([^{}]*)\}/g, '$1')
-    .replace(/\\(?:mathbf|mathrm|displaystyle|left|right)\b/g, '')
-    .replace(/\\(?:cdot|times)/g, '×')
-    .replace(/[{}]/g, '')
+    .replace(/\\(?:mathbf|mathrm|displaystyle)\{([^{}]*)\}/g, '$1')
+    .replace(/\\(?:left|right)\b/g, '')
+    .replace(/\\+(?:cdot|times)/g, '×')
+    .replace(/\\%/g, '%')
+    .replace(/\\+/g, '\\')
     .trim();
 }
 
+function readLatexGroup(text: string, start: number): { value: string; end: number } | null {
+  if (text[start] !== '{') return null;
+  let depth = 0;
+  for (let index = start; index < text.length; index += 1) {
+    if (text[index] === '{') depth += 1;
+    if (text[index] === '}') depth -= 1;
+    if (depth === 0) return { value: text.slice(start + 1, index), end: index + 1 };
+  }
+  return null;
+}
+
 function renderMath(text: string): ReactNode[] {
+  const normalized = cleanMathText(text);
+  const fractionIndex = normalized.search(/\\frac\s*/i);
+  if (fractionIndex < 0) return renderMathTokens(normalized);
+
+  const commandEnd = fractionIndex + normalized.slice(fractionIndex).search(/\{/);
+  const numerator = readLatexGroup(normalized, commandEnd);
+  const denominator = numerator ? readLatexGroup(normalized, numerator.end) : null;
+  if (!numerator || !denominator) return renderMathTokens(normalized);
+
+  return [
+    ...renderMath(normalized.slice(0, fractionIndex)),
+    <span key={`fraction-${fractionIndex}`} className="chatbot-formula__fraction">
+      <span className="chatbot-formula__numerator">{renderMath(numerator.value)}</span>
+      <span className="chatbot-formula__denominator">{renderMath(denominator.value)}</span>
+    </span>,
+    ...renderMath(normalized.slice(denominator.end)),
+  ];
+}
+
+function renderMathTokens(text: string): ReactNode[] {
   const parts: ReactNode[] = [];
   let cursor = 0;
   for (const match of text.matchAll(FORMULA_RE)) {
@@ -44,7 +76,7 @@ function renderMath(text: string): ReactNode[] {
 
 function renderFormulaLine(line: string): ReactNode[] {
   const cleanLine = cleanMathText(line);
-  const fraction = cleanLine.match(/^(.*?)(?:\(([^()]+)\)|([A-Za-z][A-Za-z0-9_ ]*(?:\s*[·×*]\s*[A-Za-z][A-Za-z0-9_]*)*))\s*\/\s*([A-Za-z][A-Za-z0-9_]*)(.*)$/);
+  const fraction = cleanLine.match(/^(.*?)(?:\(([^()]+)\)|([A-Za-z0-9_.% ]+(?:\s*[·×*]\s*[A-Za-z0-9_.% ]+)*))\s*\/\s*([A-Za-z0-9_.%]+)(.*)$/);
 
   if (!fraction) return renderMath(cleanLine);
 
