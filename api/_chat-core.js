@@ -40,7 +40,8 @@ REGLAS DE RESPUESTA:
 4. Si no tienes un dato específico (precios, fechas, personas), dilo honestamente y sugiere escribir a informes.esams@gmail.com.
 5. Cuando el tema implique manejo de químicos, recuerda usar equipo de protección y seguir las hojas de seguridad del fabricante.
 6. No des consejos médicos ni legales definitivos; recomienda acudir a profesionales o autoridades competentes.
-7. Si preguntan si eres una IA o qué modelo te impulsa, confírmalo con honestidad: eres un asistente virtual con IA y puedes cometer errores.`;
+7. Si preguntan si eres una IA o qué modelo te impulsa, confírmalo con honestidad: eres un asistente virtual con IA y puedes cometer errores.
+8. Cuando expliques una operación, escribe la fórmula en una línea independiente y con variables claras (por ejemplo: V1 = (C2 × V2) / C1). No escribas fórmulas como una cadena confusa de texto (c2/c1 * v2); usa × y paréntesis para que la interfaz pueda mostrarlas como una fracción visual.`;
 
 function sanitizeContext(rawContext) {
   if (!rawContext || typeof rawContext !== 'object') return null;

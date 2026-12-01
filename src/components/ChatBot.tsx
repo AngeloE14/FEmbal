@@ -10,6 +10,7 @@ import geminiIcon from '../../assets/images/gemini_icon.webp';
 import '../styles/components/ChatBot.css';
 import { useCalculatorForm, useCalculatorResults } from '../hooks/useCalculator';
 import { formatNumber } from '../utils/formatters';
+import { FormulaText } from './FormulaText';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -223,7 +224,7 @@ export function ChatBot({ isOpen, onToggle }: ChatBotProps) {
                 <img src={geminiIcon} alt="" />
               </span>
             )}
-            <p className="chatbot-msg__bubble">{msg.text}</p>
+            <p className="chatbot-msg__bubble"><FormulaText text={msg.text} /></p>
           </div>
         ))}
         {isSending && (

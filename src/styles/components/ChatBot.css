@@ -315,6 +315,58 @@
   overflow-wrap: anywhere;
 }
 
+.chatbot-formula {
+  font-family: 'Cambria Math', 'STIX Two Math', Georgia, serif;
+}
+
+.chatbot-formula--line {
+  display: inline-block;
+  margin: 0.22rem 0;
+  padding: 0.25rem 0.45rem;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--field-focus) 9%, transparent);
+  font-size: 1.03em;
+  letter-spacing: 0.02em;
+}
+
+.chatbot-formula__variable {
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.chatbot-formula__variable sub {
+  font-size: 0.7em;
+  line-height: 0;
+}
+
+.chatbot-formula__operator {
+  display: inline-block;
+  margin-inline: 0.32em;
+  font-style: normal;
+}
+
+.chatbot-formula__token {
+  font-style: italic;
+}
+
+.chatbot-formula__fraction {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: middle;
+  margin: 0 0.18em;
+  line-height: 1.05;
+  text-align: center;
+}
+
+.chatbot-formula__numerator {
+  padding: 0 0.28em 0.12em;
+  border-bottom: 1px solid currentColor;
+}
+
+.chatbot-formula__denominator {
+  padding: 0.12em 0.28em 0;
+}
+
 .chatbot-msg--assistant:first-child .chatbot-msg__bubble {
   border-top-left-radius: 4px;
 }
